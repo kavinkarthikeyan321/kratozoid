@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karthix AI Videos</title>
+<style>
+body { margin:0; font-family:Arial,sans-serif; background:#0f0f0f; color:white; }
+header { display:flex; flex-wrap: wrap; justify-content: space-between; align-items:center; padding:15px 20px; background:#181818; }
+.logo { font-size:24px; font-weight:bold; color:#ff3c78; }
+nav a { color:white; text-decoration:none; margin-left:15px; font-size:14px; cursor:pointer; }
+.search-bar { margin-top:10px; width:100%; max-width:400px; }
+.search-bar input { width:100%; padding:8px 10px; border-radius:5px; border:none; font-size:14px; }
+.container { padding:20px; }
+.video-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:20px; }
+.video-card, .short-card { background:#1f1f1f; border-radius:10px; overflow:hidden; cursor:pointer; }
+.video-card video, .short-card video { width:100%; display:block; }
+.video-title { padding:8px; font-size:14px; }
+.short-section { margin-top:40px; }
+.short-grid { display:flex; gap:10px; overflow-x:auto; padding-bottom:10px; }
+.short-card { min-width:150px; flex-shrink:0; }
+.modal { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); justify-content:center; align-items:center; z-index:1000; }
+.modal video { max-width:90%; max-height:80%; }
+.modal .close { position:absolute; top:20px; right:30px; font-size:30px; cursor:pointer; color:white; }
+@media(max-width:600px){ .video-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); } .short-card { min-width:120px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Karthix</div>
+  <nav>
+    <a>Home</a>
+    <a>Shorts</a>
+    <a id="uploadBtn">Upload</a>
+  </nav>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search AI videos...">
+  </div>
+</header>
+
+<div class="container">
+  <h2>Featured AI Videos</h2>
+  <div id="videoGrid" class="video-grid"></div>
+
+  <div class="short-section">
+    <h2>AI Shorts</h2>
+    <div id="shortGrid" class="short-grid"></div>
+  </div>
+</div>
+
+<!-- Modal for expanded video -->
+<div id="modal" class="modal">
+  <span class="close" onclick="closeModal()">&times;</span>
+  <video id="modalVideo" controls autoplay></video>
+</div>
+
+<!-- Hidden file input for upload -->
+<input type="file" id="fileInput" accept="video/*" style="display:none;">
+
+<script>
+// Pre-posted AI videos
+let postedVideos = [
+    {url:"videos/ai_creation_trailer.mp4", thumb:"videos/thumb_ai_creation.jpg", title:"AI Creation Trailer"},
+    {url:"videos/ai_how_to_use.mp4", thumb:"videos/thumb_ai_howto.jpg", title:"How to Use Karthix AI"},
+    {url:"videos/ai_short_intro.mp4", thumb:"videos/thumb_ai_short.jpg", title:"AI Short: Intro"}
+];
+
+const videoGrid = document.getElementById("videoGrid");
+const shortGrid = document.getElementById("shortGrid");
+const modal = document.getElementById("modal");
+const modalVideo = document.getElementById("modalVideo");
+const searchInput = document.getElementById("searchInput");
+
+// Functions to add cards
+function addVideoCard(video){
+    const card = document.createElement("div");
+    card.className = "video-card";
+    card.innerHTML = `<video src="${video.url}" controls autoplay muted loop></video><div class="video-title">${video.title}</div>`;
+    card.onclick = () => openModal(video.url);
+    videoGrid.appendChild(card);
+}
+
+function addShortCard(video){
+    const card = document.createElement("div");
+    card.className = "short-card";
+    card.innerHTML = `<video src="${video.url}" controls autoplay muted loop></video><div class="video-title">${video.title}</div>`;
+    card.onclick = () => openModal(video.url);
+    shortGrid.appendChild(card);
+}
+
+// Initialize display
+function displayVideos(videos){
+    videoGrid.innerHTML = "";
+    shortGrid.innerHTML = "";
+    videos.forEach(v => { addVideoCard(v); addShortCard(v); });
+}
+displayVideos(postedVideos);
+
+// Search filter
+searchInput.addEventListener("input", (e)=>{
+    const query = e.target.value.toLowerCase();
+    const filtered = postedVideos.filter(v => v.title.toLowerCase().includes(query));
+    displayVideos(filtered);
+});
+
+// Modal functions
+function openModal(url){
+    modal.style.display = "flex";
+    modalVideo.src = url;
+}
+function closeModal(){
+    modal.style.display = "none";
+    modalVideo.pause();
+    modalVideo.src = "";
+}
+
+// Upload functionality (client-side)
+const uploadBtn = document.getElementById("uploadBtn");
+const fileInput = document.getElementById("fileInput");
+
+uploadBtn.addEventListener("click", ()=> fileInput.click());
+
+fileInput.addEventListener("change", (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+
+    const url = URL.createObjectURL(file);
+    const newVideo = {url:url, thumb:"https://via.placeholder.com/300x170?text=Uploaded+Video", title:file.name};
+
+    postedVideos.push(newVideo);
+    displayVideos(postedVideos);
+
+    fileInput.value = "";
+});
+</script>
+
+</body>
+</html>
